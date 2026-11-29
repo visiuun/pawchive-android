@@ -26,11 +26,11 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Attachment
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.rounded.Attachment
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -93,7 +93,7 @@ fun InlineLoading(modifier: Modifier = Modifier) {
 @Composable
 fun ErrorView(message: String, modifier: Modifier = Modifier, onRetry: (() -> Unit)? = null) {
     Column(modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Icon(Icons.Default.ErrorOutline, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(48.dp))
+        Icon(Icons.Rounded.ErrorOutline, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(48.dp))
         Spacer(Modifier.height(12.dp))
         Text("Something went wrong", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(4.dp))
@@ -101,7 +101,7 @@ fun ErrorView(message: String, modifier: Modifier = Modifier, onRetry: (() -> Un
         if (onRetry != null) {
             Spacer(Modifier.height(16.dp))
             Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
-                Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Retry")
+                Icon(Icons.Rounded.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Retry")
             }
         }
     }
@@ -168,11 +168,11 @@ fun PostGridCard(post: Post, settings: AppSettings, creatorName: String? = null,
                     if (settings.showServiceBadge) ServiceBadge(post.service)
                     Spacer(Modifier.weight(1f))
                     if (post.videos.isNotEmpty()) {
-                        Icon(Icons.Default.PlayCircle, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.PlayCircle, null, tint = Color.White, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                     }
                     if (post.attachmentCount > 0) {
-                        Icon(Icons.Default.Attachment, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Attachment, null, tint = Color.White, modifier = Modifier.size(16.dp))
                         Text(" ${post.attachmentCount}", color = Color.White, style = MaterialTheme.typography.labelSmall)
                     }
                 }
@@ -299,7 +299,7 @@ fun CreatorRow(creator: Creator, onClick: () -> Unit, trailing: (@Composable () 
                     ServiceBadge(creator.service)
                     creator.favorited?.let {
                         Spacer(Modifier.width(8.dp))
-                        Icon(Icons.Default.Favorite, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Rounded.Favorite, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(" $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     creator.updated?.let {

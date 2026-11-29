@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -56,13 +56,13 @@ fun HashScreen(nav: NavHostController, settings: AppSettings) {
     val valid = hash.trim().matches(Regex("[0-9a-fA-F]{64}"))
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Hash lookup") }, navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) },
+        topBar = { TopAppBar(title = { Text("Hash lookup") }, navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } }) },
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             Column(Modifier.padding(16.dp)) {
                 OutlinedTextField(
                     value = hash, onValueChange = { hash = it }, label = { Text("SHA-256 of the file") },
-                    leadingIcon = { Icon(Icons.Default.Fingerprint, null) }, singleLine = true,
+                    leadingIcon = { Icon(Icons.Rounded.Fingerprint, null) }, singleLine = true,
                     isError = hash.isNotBlank() && !valid,
                     supportingText = { if (hash.isNotBlank() && !valid) Text("Needs 64 hex characters") },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -71,14 +71,14 @@ fun HashScreen(nav: NavHostController, settings: AppSettings) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Button(onClick = { vm.search(hash) }, enabled = valid && !vm.loading, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Default.Search, null); Text("  Look up")
+                    Icon(Icons.Rounded.Search, null); Text("  Look up")
                 }
             }
             val r = vm.result
             when {
                 vm.loading -> LoadingView()
                 vm.error != null -> ErrorView(vm.error!!, onRetry = { vm.search(hash) })
-                !vm.searched -> EmptyView("Paste a file hash to find which posts contain it", icon = Icons.Default.Fingerprint)
+                !vm.searched -> EmptyView("Paste a file hash to find which posts contain it", icon = Icons.Rounded.Fingerprint)
                 r == null -> EmptyView("No file with that hash in the archive")
                 else -> {
                     Card(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {

@@ -1,29 +1,36 @@
 package pw.pawchive.app.ui
 
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -33,6 +40,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import pw.pawchive.app.data.AppSettings
+import pw.pawchive.app.ui.components.LocalBottomInset
+import pw.pawchive.app.ui.components.PillNav
+import pw.pawchive.app.ui.components.PillNavHeight
+import pw.pawchive.app.ui.components.PillNavItem
 import pw.pawchive.app.ui.screens.CreatorScreen
 import pw.pawchive.app.ui.screens.CreatorsScreen
 import pw.pawchive.app.ui.screens.DmsScreen
@@ -94,52 +105,39 @@ object Routes {
     }
 }
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector, val selectedIcon: ImageVector)
+private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val tabs = listOf(
-    Tab(Routes.HOME, "Home", Icons.Outlined.Home, Icons.Filled.Home),
-    Tab(Routes.EXPLORE, "Explore", Icons.Outlined.Explore, Icons.Filled.Explore),
-    Tab(Routes.CREATORS, "Creators", Icons.Outlined.People, Icons.Filled.People),
-    Tab(Routes.FAVORITES, "Favorites", Icons.Outlined.FavoriteBorder, Icons.Filled.Favorite),
+    Tab(Routes.HOME, "Home", Icons.Rounded.Home),
+    Tab(Routes.EXPLORE, "Explore", Icons.Rounded.Explore),
+    Tab(Routes.CREATORS, "Creators", Icons.Rounded.People),
+    Tab(Routes.FAVORITES, "Favorites", Icons.Rounded.Favorite),
+    Tab(Routes.SETTINGS, "Settings", Icons.Rounded.Settings),
 )
 
+/** Root of the app: the nav host with the floating M3 Expressive pill over the tab screens. */
 @Composable
 fun PawNavHost(nav: NavHostController, settings: AppSettings) {
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val showBar = tabs.any { it.route == currentRoute }
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val bottomInset = if (showBar) PillNavHeight + 28.dp + navBottom else navBottom
+    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val scale = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
 
-    Scaffold(
-        bottomBar = {
-            if (showBar) {
-                NavigationBar {
-                    tabs.forEach { t ->
-                        val selected = currentRoute == t.route
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                nav.navigate(t.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(if (selected) t.selectedIcon else t.icon, t.label) },
-                            label = { Text(t.label) },
-                        )
-                    }
-                }
-            }
-        },
-    ) { padding ->
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(Modifier.fillMaxSize()) {
+            CompositionLocalProvider(LocalBottomInset provides bottomInset) {
         NavHost(
             navController = nav,
             startDestination = Routes.HOME,
-            modifier = Modifier.padding(bottom = if (showBar) padding.calculateBottomPadding() else 0.dp),
-            enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(260)) { it / 12 } },
-            exitTransition = { fadeOut(tween(160)) },
-            popEnterTransition = { fadeIn(tween(220)) },
-            popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(260)) { it / 12 } },
+            modifier = Modifier.fillMaxSize(),
+            enterTransition = { slideInHorizontally(spatial) { it / 3 } + fadeIn(effects) },
+            exitTransition = { scaleOut(scale, targetScale = 0.94f) + fadeOut(effects) },
+            popEnterTransition = { scaleIn(scale, initialScale = 0.94f) + fadeIn(effects) },
+            popExitTransition = { slideOutHorizontally(spatial) { it / 3 } + fadeOut(effects) },
         ) {
             composable(Routes.HOME) { HomeScreen(nav, settings) }
             composable(Routes.EXPLORE) { ExploreScreen(nav) }
@@ -193,6 +191,25 @@ fun PawNavHost(nav: NavHostController, settings: AppSettings) {
                 VideoScreen(nav, Routes.dec(e.arguments?.getString("url")), Routes.dec(e.arguments?.getString("title")))
             }
         }
+            }
+            AnimatedVisibility(
+                visible = showBar,
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp),
+                enter = slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it * 2 } + fadeIn(),
+                exit = slideOutVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it * 2 } + fadeOut(),
+            ) {
+                PillNav(
+                    tabs.map { t ->
+                        PillNavItem(t.label, t.icon, currentRoute == t.route) {
+                            nav.navigate(t.route) {
+                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                    },
+                )
+            }
+        }
     }
 }
-

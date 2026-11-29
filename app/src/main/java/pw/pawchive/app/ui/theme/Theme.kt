@@ -121,21 +121,6 @@ val PawShapes = Shapes(
     extraLarge = RoundedCornerShape(36.dp),
 )
 
-// Expressive type: heavier display/headline weights.
-val PawTypography = Typography().let { t ->
-    t.copy(
-        displayLarge = t.displayLarge.copy(fontWeight = FontWeight.ExtraBold),
-        displayMedium = t.displayMedium.copy(fontWeight = FontWeight.ExtraBold),
-        displaySmall = t.displaySmall.copy(fontWeight = FontWeight.Bold),
-        headlineLarge = t.headlineLarge.copy(fontWeight = FontWeight.Bold),
-        headlineMedium = t.headlineMedium.copy(fontWeight = FontWeight.Bold),
-        headlineSmall = t.headlineSmall.copy(fontWeight = FontWeight.Bold),
-        titleLarge = t.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-        titleMedium = t.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-        labelLarge = t.labelLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp),
-    )
-}
-
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PawchiveTheme(settings: AppSettings, content: @Composable () -> Unit) {
@@ -168,7 +153,7 @@ fun PawchiveTheme(settings: AppSettings, content: @Composable () -> Unit) {
     MaterialExpressiveTheme(
         colorScheme = scheme,
         shapes = PawShapes,
-        typography = PawTypography,
+        typography = AppType.typography,
         motionScheme = MotionScheme.expressive(),
         content = content,
     )

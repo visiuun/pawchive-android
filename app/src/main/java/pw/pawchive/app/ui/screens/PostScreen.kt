@@ -22,21 +22,21 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Audiotrack
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.InsertDriveFile
-import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Audiotrack
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -93,6 +93,8 @@ import pw.pawchive.app.data.formatDate
 import pw.pawchive.app.ui.Routes
 import pw.pawchive.app.ui.components.CreatorAvatar
 import pw.pawchive.app.ui.components.ErrorView
+import pw.pawchive.app.ui.components.ExpressiveMenu
+import pw.pawchive.app.ui.components.MenuEntry
 import pw.pawchive.app.ui.components.HtmlContent
 import pw.pawchive.app.ui.components.LoadingView
 import pw.pawchive.app.ui.components.ServiceBadge
@@ -128,26 +130,30 @@ fun PostScreen(nav: NavHostController, service: String, user: String, id: String
         topBar = {
             TopAppBar(
                 title = { Text(post?.displayTitle ?: "Post", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
                 scrollBehavior = scroll,
                 actions = {
                     if (post != null) {
                         IconButton(onClick = {
                             if (loggedIn == null) nav.navigate(Routes.LOGIN) else vm.toggleFavorite(service, user, id) { toast(it) }
                         }) {
-                            Icon(if (vm.isFavorite == true) Icons.Default.Favorite else Icons.Default.FavoriteBorder, "Favorite", tint = if (vm.isFavorite == true) MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current)
+                            Icon(if (vm.isFavorite == true) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favorite", tint = if (vm.isFavorite == true) MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current)
                         }
-                        IconButton(onClick = { shareText(context, webUrl) }) { Icon(Icons.Default.Share, "Share") }
-                        IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text("Open on website") }, leadingIcon = { Icon(Icons.Default.OpenInNew, null) }, onClick = { menu = false; openUrl(context, webUrl) })
-                            DropdownMenuItem(text = { Text("Copy link") }, leadingIcon = { Icon(Icons.Default.Link, null) }, onClick = { menu = false; copyText(context, webUrl) })
-                            if (vm.revisions.isNotEmpty()) DropdownMenuItem(text = { Text("Revisions (${vm.revisions.size})") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; showRevisions = true })
-                            DropdownMenuItem(
-                                text = { Text(if (vm.isFlagged == true) "Already flagged for re-import" else "Flag for re-import") },
-                                leadingIcon = { Icon(if (vm.isFlagged == true) Icons.Default.Flag else Icons.Outlined.Flag, null) },
-                                enabled = vm.isFlagged != true,
-                                onClick = { menu = false; confirmFlag = true },
+                        IconButton(onClick = { shareText(context, webUrl) }) { Icon(Icons.Rounded.Share, "Share") }
+                        Box {
+                            IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "More") }
+                            ExpressiveMenu(
+                                expanded = menu, onDismiss = { menu = false },
+                                entries = listOfNotNull(
+                                    MenuEntry("Open on website", Icons.AutoMirrored.Rounded.OpenInNew) { openUrl(context, webUrl) },
+                                    MenuEntry("Copy link", Icons.Rounded.Link) { copyText(context, webUrl) },
+                                    if (vm.revisions.isNotEmpty()) MenuEntry("Revisions (${vm.revisions.size})", Icons.Rounded.History) { showRevisions = true } else null,
+                                    MenuEntry(
+                                        if (vm.isFlagged == true) "Already flagged for re-import" else "Flag for re-import",
+                                        if (vm.isFlagged == true) Icons.Rounded.Flag else Icons.Outlined.Flag,
+                                        enabled = vm.isFlagged != true,
+                                    ) { confirmFlag = true },
+                                ),
                             )
                         }
                     }
@@ -162,7 +168,7 @@ fun PostScreen(nav: NavHostController, service: String, user: String, id: String
                         val n = Downloader.downloadAll(context, downloadable, artist, Graph.cookieHeader())
                         if (n > 0) toast("Queued $n download${if (n == 1) "" else "s"}")
                     },
-                    icon = { Icon(Icons.Default.Download, null) },
+                    icon = { Icon(Icons.Rounded.Download, null) },
                     text = { Text("Download all (${downloadable.size})") },
                 )
             }
@@ -229,7 +235,7 @@ private fun PostBody(nav: NavHostController, post: Post, vm: PostViewModel, arti
                         Text(formatDate(post.published, withTime = true), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item {
@@ -278,7 +284,7 @@ private fun PostBody(nav: NavHostController, post: Post, vm: PostViewModel, arti
                         // its video-frame decoder would download the entire file just to draw one frame.
                         post.thumbUrl?.let { AsyncImage(it, null, contentScale = ContentScale.Crop, alpha = 0.6f, modifier = Modifier.fillMaxSize()) }
                         Surface(Modifier.align(Alignment.Center).size(64.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)) {
-                            Icon(Icons.Default.PlayArrow, null, Modifier.padding(12.dp), tint = MaterialTheme.colorScheme.onPrimary)
+                            Icon(Icons.Rounded.PlayArrow, null, Modifier.padding(12.dp), tint = MaterialTheme.colorScheme.onPrimary)
                         }
                     }
                     FileRow(v, onDownload = { download(v) }, onOpen = { play(v) })
@@ -323,10 +329,10 @@ private fun PostBody(nav: NavHostController, post: Post, vm: PostViewModel, arti
         item {
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 FilledTonalButton(onClick = { post.next?.let { nav.navigate(Routes.post(post.service, post.user, it)) } }, enabled = post.next != null) {
-                    Icon(Icons.Default.ChevronLeft, null); Text("Older")
+                    Icon(Icons.Rounded.ChevronLeft, null); Text("Older")
                 }
                 FilledTonalButton(onClick = { post.prev?.let { nav.navigate(Routes.post(post.service, post.user, it)) } }, enabled = post.prev != null) {
-                    Text("Newer"); Icon(Icons.Default.ChevronRight, null)
+                    Text("Newer"); Icon(Icons.Rounded.ChevronRight, null)
                 }
             }
         }
@@ -348,7 +354,7 @@ private fun SectionLabel(text: String) {
 private fun FileRow(f: PawFile, onDownload: () -> Unit, onOpen: () -> Unit, showIcon: Boolean = false) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (showIcon) {
-            Icon(if (f.isAudio) Icons.Default.Audiotrack else Icons.Default.InsertDriveFile, null, tint = MaterialTheme.colorScheme.primary)
+            Icon(if (f.isAudio) Icons.Rounded.Audiotrack else Icons.AutoMirrored.Rounded.InsertDriveFile, null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(12.dp))
         }
         Column(Modifier.weight(1f)) {
@@ -360,7 +366,7 @@ private fun FileRow(f: PawFile, onDownload: () -> Unit, onOpen: () -> Unit, show
             }
             Text(sub, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (f.downloadUrl != null) FilledTonalIconButton(onClick = onDownload) { Icon(Icons.Default.Download, "Download") }
+        if (f.downloadUrl != null) FilledTonalIconButton(onClick = onDownload) { Icon(Icons.Rounded.Download, "Download") }
     }
 }
 

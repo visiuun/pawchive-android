@@ -17,9 +17,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
@@ -47,6 +47,7 @@ import kotlinx.coroutines.delay
 import pw.pawchive.app.data.Creator
 import pw.pawchive.app.data.SERVICES
 import pw.pawchive.app.ui.Routes
+import pw.pawchive.app.ui.components.tabBottomPadding
 import pw.pawchive.app.ui.components.CreatorRow
 import pw.pawchive.app.ui.components.EmptyView
 import pw.pawchive.app.ui.components.ErrorView
@@ -71,16 +72,16 @@ fun CreatorsScreen(nav: NavHostController) {
             TopAppBar(
                 title = { Text("Creators") },
                 scrollBehavior = scroll,
-                actions = { IconButton(onClick = { vm.load(force = true) }) { Icon(Icons.Default.Refresh, "Refresh index") } },
+                actions = { IconButton(onClick = { vm.load(force = true) }) { Icon(Icons.Rounded.Refresh, "Refresh index") } },
             )
         },
     ) { pad ->
-        Column(Modifier.padding(pad).fillMaxSize()) {
+        Column(Modifier.padding(top = pad.calculateTopPadding()).fillMaxSize()) {
             OutlinedTextField(
                 value = vm.query, onValueChange = { vm.query = it },
                 placeholder = { Text("Search ${vm.all.size.takeIf { it > 0 }?.let { "%,d".format(it) } ?: ""} creators") },
-                leadingIcon = { Icon(Icons.Default.Search, null) },
-                trailingIcon = { if (vm.query.isNotEmpty()) IconButton(onClick = { vm.query = "" }) { Icon(Icons.Default.Clear, "Clear") } },
+                leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                trailingIcon = { if (vm.query.isNotEmpty()) IconButton(onClick = { vm.query = "" }) { Icon(Icons.Rounded.Clear, "Clear") } },
                 singleLine = true,
                 shape = MaterialTheme.shapes.extraLarge,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -99,7 +100,7 @@ fun CreatorsScreen(nav: NavHostController) {
                 results.isEmpty() -> EmptyView("No creators match")
                 else -> {
                     val shown = results.take(vm.pageCount)
-                    LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyColumn(contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp + tabBottomPadding()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(shown, key = { it.service + "/" + it.id }) { c ->
                             CreatorRow(c, onClick = { nav.navigate(Routes.creator(c.service, c.id)) })
                         }

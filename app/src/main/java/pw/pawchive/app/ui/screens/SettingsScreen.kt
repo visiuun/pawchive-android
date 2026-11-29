@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 
 package pw.pawchive.app.ui.screens
 
@@ -6,43 +6,42 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.TextButton
-import pw.pawchive.app.data.NewPostsWorker
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Login
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material.icons.automirrored.rounded.Login
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.Attachment
+import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.FilterAlt
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Send
+import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -61,10 +60,18 @@ import pw.pawchive.app.Graph
 import pw.pawchive.app.data.AppSettings
 import pw.pawchive.app.data.BASE_URL
 import pw.pawchive.app.data.LayoutMode
+import pw.pawchive.app.data.NewPostsWorker
 import pw.pawchive.app.data.ThemeMode
 import pw.pawchive.app.ui.Routes
-import pw.pawchive.app.ui.components.SectionHeader
+import pw.pawchive.app.ui.components.ConnectedChoice
+import pw.pawchive.app.ui.components.SettingsAction
+import pw.pawchive.app.ui.components.SettingsBlock
+import pw.pawchive.app.ui.components.SettingsGroup
+import pw.pawchive.app.ui.components.SettingsSwitch
+import pw.pawchive.app.ui.components.SubScreen
 import pw.pawchive.app.ui.openUrl
+
+const val REPO_URL = "https://github.com/visiuun/pawchive-android"
 
 @Composable
 fun SettingsScreen(nav: NavHostController, s: AppSettings) {
@@ -76,128 +83,125 @@ fun SettingsScreen(nav: NavHostController, s: AppSettings) {
     var only by remember(s.onlyTags) { mutableStateOf(s.onlyTags) }
     LaunchedEffect(hide) { delay(500); if (hide != s.hideTags) repo.setHideTags(hide) }
     LaunchedEffect(only) { delay(500); if (only != s.onlyTags) repo.setOnlyTags(only) }
+    val version = remember {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
+    }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Settings") },
-                navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
-            )
-        },
-    ) { pad ->
-        Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            SectionHeader("Account")
-            if (user != null) {
-                ListItem(
-                    headlineContent = { Text("Signed in as $user") },
-                    supportingContent = { Text("Favorites sync with your Pawchive account") },
-                    trailingContent = {
-                        OutlinedButton(onClick = { scope.launch { Graph.api.logout() } }) { Icon(Icons.AutoMirrored.Filled.Logout, null); Spacer(Modifier.width(6.dp)); Text("Log out") }
-                    },
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-                )
-                ListItem(headlineContent = { Text("Manage account & keys") }, supportingContent = { Text("Opens pawchive.pw in the browser") }, modifier = Modifier.clickableItem { openUrl(context, "$BASE_URL/account/keys") })
-                ListItem(headlineContent = { Text("Review DMs") }, modifier = Modifier.clickableItem { openUrl(context, "$BASE_URL/account/review_dms") })
-            } else {
-                Button(onClick = { nav.navigate(Routes.LOGIN) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Default.Login, null); Spacer(Modifier.width(8.dp)); Text("Log in")
-                }
-            }
+    val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) { scope.launch { repo.setNotify(true) }; NewPostsWorker.schedule(context, s.notifyIntervalMinutes) }
+    }
+    fun enableNotify(on: Boolean) {
+        if (!on) { scope.launch { repo.setNotify(false) }; NewPostsWorker.cancel(context); return }
+        if (Build.VERSION.SDK_INT >= 33 && !NewPostsWorker.canNotify(context)) permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else { scope.launch { repo.setNotify(true) }; NewPostsWorker.schedule(context, s.notifyIntervalMinutes) }
+    }
 
-            HorizontalDivider(Modifier.padding(vertical = 12.dp))
-            SectionHeader("Appearance")
-            Text("Theme", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween), modifier = Modifier.fillMaxWidth()) {
-                ThemeMode.entries.forEachIndexed { i, m ->
-                    ToggleButton(
-                        checked = s.themeMode == m,
-                        onCheckedChange = { scope.launch { repo.setTheme(m) } },
-                        shapes = when (i) {
-                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                            ThemeMode.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                        },
-                        modifier = Modifier.weight(1f),
-                    ) { Text(m.name.lowercase().replaceFirstChar { it.uppercase() }) }
-                }
-            }
-            SwitchRow("OLED true black", "Pure black backgrounds in dark mode", s.oled) { scope.launch { repo.setOled(it) } }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                SwitchRow("Dynamic color", "Use your wallpaper's Material You palette", s.dynamicColor) { scope.launch { repo.setDynamic(it) } }
-            }
-
-            HorizontalDivider(Modifier.padding(vertical = 12.dp))
-            SectionHeader("Feed")
-            Text("Layout", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween), modifier = Modifier.fillMaxWidth()) {
-                ToggleButton(checked = s.layout == LayoutMode.GRID, onCheckedChange = { scope.launch { repo.setLayout(LayoutMode.GRID) } }, shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(), modifier = Modifier.weight(1f)) { Text("Grid") }
-                ToggleButton(checked = s.layout == LayoutMode.LIST, onCheckedChange = { scope.launch { repo.setLayout(LayoutMode.LIST) } }, shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(), modifier = Modifier.weight(1f)) { Text("List") }
-            }
-            if (s.layout == LayoutMode.GRID) {
-                Text("Grid columns: ${s.gridColumns}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                Slider(value = s.gridColumns.toFloat(), onValueChange = { scope.launch { repo.setColumns(it.toInt()) } }, valueRange = 1f..4f, steps = 2)
-            }
-            SwitchRow("Blur thumbnails", "Blur previews in feeds until you open a post", s.blurThumbnails) { scope.launch { repo.setBlur(it) } }
-            SwitchRow("Show service badge", "Patreon / Fanbox / Discord labels on cards", s.showServiceBadge) { scope.launch { repo.setBadge(it) } }
-
-            HorizontalDivider(Modifier.padding(vertical = 12.dp))
-            SectionHeader("Tag filters")
-            Text("Applied to feeds and search. Comma-separated.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(value = hide, onValueChange = { hide = it }, label = { Text("Hide posts with tags") }, placeholder = { Text("e.g. wip, poll") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-            OutlinedTextField(value = only, onValueChange = { only = it }, label = { Text("Only show posts with tags") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-
-            HorizontalDivider(Modifier.padding(vertical = 12.dp))
-            SectionHeader("Notifications")
-            val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-                if (granted) { scope.launch { repo.setNotify(true) }; NewPostsWorker.schedule(context, s.notifyIntervalMinutes) }
-            }
-            fun enableNotify(on: Boolean) {
-                if (!on) { scope.launch { repo.setNotify(false) }; NewPostsWorker.cancel(context); return }
-                if (Build.VERSION.SDK_INT >= 33 && !NewPostsWorker.canNotify(context)) permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                else { scope.launch { repo.setNotify(true) }; NewPostsWorker.schedule(context, s.notifyIntervalMinutes) }
-            }
-            if (user == null) {
-                Text("Log in to get notified about new posts from your favorite creators.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else {
-                SwitchRow("New posts from favorites", "Check favorited creators in the background and notify on new posts", s.notifyNewPosts) { enableNotify(it) }
-                if (s.notifyNewPosts) {
-                    Text("Check every", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
-                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(15 to "15 min", 30 to "30 min", 60 to "1 h", 180 to "3 h", 360 to "6 h", 1440 to "Daily").forEach { (m, label) ->
-                            FilterChip(selected = s.notifyIntervalMinutes == m, onClick = { scope.launch { repo.setNotifyInterval(m) }; NewPostsWorker.schedule(context, m) }, label = { Text(label) })
-                        }
+    SubScreen("Settings", onBack = null) { m ->
+        item {
+            SettingsGroup("Account", m) {
+                if (user != null) {
+                    SettingsAction("Signed in as $user", "Favorites sync with your Pawchive account", Icons.Rounded.Person, MaterialShapes.Cookie9Sided, 0, 4, onClick = null)
+                    SettingsAction("Manage account & keys", "Opens pawchive.pw in the browser", Icons.Rounded.Key, MaterialShapes.Gem, 1, 4) {
+                        openUrl(context, "$BASE_URL/account/keys")
                     }
-                    TextButton(onClick = { NewPostsWorker.checkNow(context) }) { Text("Check now") }
-                    Text("Android may delay background checks to save battery. Taps open the post in the app.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    SettingsAction("Review DMs", null, Icons.Rounded.Forum, MaterialShapes.Cookie4Sided, 2, 4) {
+                        openUrl(context, "$BASE_URL/account/review_dms")
+                    }
+                    SettingsAction("Log out", null, Icons.AutoMirrored.Rounded.Logout, MaterialShapes.Arch, 3, 4) {
+                        scope.launch { Graph.api.logout() }
+                    }
+                } else {
+                    SettingsAction("Log in", "Sync favorites and get new-post alerts", Icons.AutoMirrored.Rounded.Login, MaterialShapes.Cookie9Sided, 0, 1, chevron = true) {
+                        nav.navigate(Routes.LOGIN)
+                    }
                 }
             }
-
-            HorizontalDivider(Modifier.padding(vertical = 12.dp))
-            SectionHeader("Downloads")
+        }
+        item {
+            val dynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            val n = if (dynamic) 3 else 2
+            SettingsGroup("Look & feel", m) {
+                SettingsBlock("Theme", null, Icons.Rounded.Palette, MaterialShapes.Sunny, 0, n) {
+                    ConnectedChoice(ThemeMode.entries, s.themeMode, { it.name.lowercase().replaceFirstChar { c -> c.uppercase() } }, { scope.launch { repo.setTheme(it) } }, Modifier.fillMaxWidth())
+                }
+                if (dynamic) {
+                    SettingsSwitch("Dynamic color", "Use your wallpaper's Material You palette", Icons.Rounded.ColorLens, MaterialShapes.Clover4Leaf, 1, n, s.dynamicColor) {
+                        scope.launch { repo.setDynamic(it) }
+                    }
+                }
+                SettingsSwitch("OLED black", "Pure black backgrounds in dark mode", Icons.Rounded.DarkMode, MaterialShapes.Cookie12Sided, n - 1, n, s.oled) {
+                    scope.launch { repo.setOled(it) }
+                }
+            }
+        }
+        item {
+            SettingsGroup("Feed", m) {
+                SettingsBlock("Layout", null, Icons.Rounded.Dashboard, MaterialShapes.Square, 0, 4) {
+                    ConnectedChoice(LayoutMode.entries, s.layout, { if (it == LayoutMode.GRID) "Grid" else "List" }, { scope.launch { repo.setLayout(it) } }, Modifier.fillMaxWidth())
+                    if (s.layout == LayoutMode.GRID) {
+                        Spacer(Modifier.height(10.dp))
+                        ConnectedChoice((1..4).toList(), s.gridColumns, { "$it col" }, { scope.launch { repo.setColumns(it) } }, Modifier.fillMaxWidth())
+                    }
+                }
+                SettingsSwitch("Blur thumbnails", "Blur previews in feeds until you open a post", Icons.Rounded.BlurOn, MaterialShapes.Cookie7Sided, 1, 4, s.blurThumbnails) {
+                    scope.launch { repo.setBlur(it) }
+                }
+                SettingsSwitch("Service badges", "Patreon / Fanbox / Discord labels on cards", Icons.Rounded.Sell, MaterialShapes.Cookie6Sided, 2, 4, s.showServiceBadge) {
+                    scope.launch { repo.setBadge(it) }
+                }
+                SettingsBlock("Tag filters", "Applied to feeds and search. Comma-separated.", Icons.Rounded.FilterAlt, MaterialShapes.Flower, 3, 4) {
+                    OutlinedTextField(value = hide, onValueChange = { hide = it }, label = { Text("Hide posts with tags") }, placeholder = { Text("e.g. wip, poll") }, singleLine = true, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(value = only, onValueChange = { only = it }, label = { Text("Only show posts with tags") }, singleLine = true, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
+        item {
+            SettingsGroup("Notifications", m) {
+                if (user == null) {
+                    SettingsAction("New posts from favorites", "Log in to get notified about new posts from your favorite creators", Icons.Rounded.Notifications, MaterialShapes.Cookie9Sided, 0, 1, onClick = null)
+                } else {
+                    val n = if (s.notifyNewPosts) 3 else 1
+                    SettingsSwitch("New posts from favorites", "Checks favorited creators in the background", Icons.Rounded.Notifications, MaterialShapes.Cookie9Sided, 0, n, s.notifyNewPosts) { enableNotify(it) }
+                    if (s.notifyNewPosts) {
+                        SettingsBlock("Check every", "Android may delay background checks to save battery", Icons.Rounded.Schedule, MaterialShapes.Clover4Leaf, 1, n) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(15 to "15 min", 30 to "30 min", 60 to "1 h", 180 to "3 h", 360 to "6 h", 1440 to "Daily").forEach { (mins, label) ->
+                                    FilterChip(
+                                        selected = s.notifyIntervalMinutes == mins,
+                                        onClick = { scope.launch { repo.setNotifyInterval(mins) }; NewPostsWorker.schedule(context, mins) },
+                                        label = { Text(label) },
+                                    )
+                                }
+                            }
+                        }
+                        SettingsAction("Check now", null, Icons.Rounded.Refresh, MaterialShapes.Gem, 2, n) { NewPostsWorker.checkNow(context) }
+                    }
+                }
+            }
+        }
+        item {
+            SettingsGroup("Downloads", m) {
+                SettingsAction(
+                    "Saved to Downloads/Pawchive", "[artist] - filename_pawchive.ext, via the system download manager",
+                    Icons.Rounded.Download, MaterialShapes.Arch, 0, 1, onClick = null,
+                )
+            }
+        }
+        item {
+            SettingsGroup("About", m) {
+                SettingsAction("Pawchive for Android $version", "Unofficial client · Material 3 Expressive", Icons.Rounded.Info, MaterialShapes.Circle, 0, 5, onClick = null)
+                SettingsAction("Website", BASE_URL.removePrefix("https://"), Icons.Rounded.Language, MaterialShapes.Flower, 1, 5) { openUrl(context, BASE_URL) }
+                SettingsAction("API documentation", null, Icons.Rounded.Attachment, MaterialShapes.Cookie6Sided, 2, 5) { openUrl(context, "$BASE_URL/api/schema") }
+                SettingsAction("Telegram community", null, Icons.Rounded.Send, MaterialShapes.Sunny, 3, 5) { openUrl(context, "https://t.me/pawchivest") }
+                SettingsAction("Source code", REPO_URL.removePrefix("https://"), Icons.Rounded.Code, MaterialShapes.Gem, 4, 5) { openUrl(context, REPO_URL) }
+            }
+        }
+        item {
             Text(
-                "Files are saved to Downloads/Pawchive as\n[artist] - filename_pawchive.ext\nusing the system download manager.",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                "Font: Google Sans Flex, SIL Open Font License 1.1",
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = m,
             )
-
-            HorizontalDivider(Modifier.padding(vertical = 12.dp))
-            SectionHeader("About")
-            ListItem(headlineContent = { Text("Pawchive for Android 1.0.0") }, supportingContent = { Text("Unofficial open-source client. Material 3 Expressive.") })
-            ListItem(headlineContent = { Text("Website") }, supportingContent = { Text(BASE_URL) }, modifier = Modifier.clickableItem { openUrl(context, BASE_URL) })
-            ListItem(headlineContent = { Text("API documentation") }, modifier = Modifier.clickableItem { openUrl(context, "$BASE_URL/api/schema") })
-            ListItem(headlineContent = { Text("Telegram community") }, modifier = Modifier.clickableItem { openUrl(context, "https://t.me/pawchivest") })
-            Spacer(Modifier.height(32.dp))
         }
     }
 }
-
-@Composable
-private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = { Text(subtitle) },
-        trailingContent = { Switch(checked = checked, onCheckedChange = onChange) },
-        modifier = Modifier.clickableItem { onChange(!checked) },
-    )
-}
-
-private fun Modifier.clickableItem(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)

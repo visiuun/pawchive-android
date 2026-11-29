@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -50,7 +50,7 @@ fun PopularScreen(nav: NavHostController, settings: AppSettings) {
     val period = vm.period ?: "day"
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Popular") }, navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) },
+        topBar = { TopAppBar(title = { Text("Popular") }, navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } }) },
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
@@ -69,12 +69,12 @@ fun PopularScreen(nav: NavHostController, settings: AppSettings) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 val prev = when (period) { "day" -> page?.dayPrev; "week" -> page?.weekPrev; else -> page?.monthPrev }
                 val next = when (period) { "day" -> page?.dayNext; "week" -> page?.weekNext; else -> page?.monthNext }
-                FilledTonalIconButton(onClick = { vm.navigate(prev) }, enabled = prev != null) { Icon(Icons.Default.ChevronLeft, "Previous") }
+                FilledTonalIconButton(onClick = { vm.navigate(prev) }, enabled = prev != null) { Icon(Icons.Rounded.ChevronLeft, "Previous") }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(page?.heading?.removePrefix("Popular Posts for ") ?: "", style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
                     if (!page?.rangeLabel.isNullOrBlank()) Text(page!!.rangeLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 }
-                FilledTonalIconButton(onClick = { vm.navigate(next) }, enabled = next != null) { Icon(Icons.Default.ChevronRight, "Next") }
+                FilledTonalIconButton(onClick = { vm.navigate(next) }, enabled = next != null) { Icon(Icons.Rounded.ChevronRight, "Next") }
             }
             when {
                 vm.loading -> LoadingView(label = "Ranking posts…")

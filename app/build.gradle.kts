@@ -22,8 +22,8 @@ android {
         applicationId = "pw.pawchive.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -94,6 +94,7 @@ dependencies {
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3:1.5.0-beta02")
     implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.graphics:graphics-shapes:1.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     implementation("io.coil-kt.coil3:coil-compose:3.3.0")

@@ -22,13 +22,13 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -124,10 +124,10 @@ fun CreatorScreen(nav: NavHostController, settings: AppSettings, service: String
         topBar = {
             TopAppBar(
                 title = { Text(creator.name.ifBlank { id }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
                 actions = {
-                    IconButton(onClick = { shareText(context, webUrl) }) { Icon(Icons.Default.Share, "Share") }
-                    IconButton(onClick = { openUrl(context, creator.remoteUrl) }) { Icon(Icons.Default.OpenInNew, "Open on ${serviceLabel(service)}") }
+                    IconButton(onClick = { shareText(context, webUrl) }) { Icon(Icons.Rounded.Share, "Share") }
+                    IconButton(onClick = { openUrl(context, creator.remoteUrl) }) { Icon(Icons.Rounded.OpenInNew, "Open on ${serviceLabel(service)}") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
             )
@@ -149,12 +149,12 @@ fun CreatorScreen(nav: NavHostController, settings: AppSettings, service: String
                     Row(Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 2.dp)) {
                         if (user != null) {
                             FilledTonalButton(onClick = { vm.toggleFavorite(service, id) { m -> scope.launch { snack.showSnackbar(m) } } }, enabled = !vm.favBusy) {
-                                Icon(if (vm.isFavorite == true) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, Modifier.size(18.dp))
+                                Icon(if (vm.isFavorite == true) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, null, Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(if (vm.isFavorite == true) "Favorited" else "Favorite")
                             }
                         } else {
-                            FilledTonalButton(onClick = { nav.navigate(Routes.LOGIN) }) { Icon(Icons.Default.FavoriteBorder, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Log in to favorite") }
+                            FilledTonalButton(onClick = { nav.navigate(Routes.LOGIN) }) { Icon(Icons.Rounded.FavoriteBorder, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Log in to favorite") }
                         }
                     }
                 }
@@ -187,15 +187,15 @@ fun CreatorScreen(nav: NavHostController, settings: AppSettings, service: String
                     OutlinedTextField(
                         value = vm.query, onValueChange = { vm.query = it },
                         placeholder = { Text("Search this creator's posts") },
-                        leadingIcon = { Icon(Icons.Default.Search, null) },
-                        trailingIcon = { if (vm.query.isNotEmpty()) IconButton(onClick = { vm.query = ""; vm.applyFeed(service, id) }) { Icon(Icons.Default.Clear, "Clear") } },
+                        leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                        trailingIcon = { if (vm.query.isNotEmpty()) IconButton(onClick = { vm.query = ""; vm.applyFeed(service, id) }) { Icon(Icons.Rounded.Clear, "Clear") } },
                         singleLine = true, shape = MaterialTheme.shapes.extraLarge,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { vm.applyFeed(service, id) }),
                         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                     )
                     vm.selectedTag?.let { t ->
-                        FilterChip(selected = true, onClick = { vm.selectedTag = null; vm.applyFeed(service, id) }, label = { Text("tag: $t") }, trailingIcon = { Icon(Icons.Default.Clear, null, Modifier.size(16.dp)) }, modifier = Modifier.padding(bottom = 8.dp))
+                        FilterChip(selected = true, onClick = { vm.selectedTag = null; vm.applyFeed(service, id) }, label = { Text("tag: $t") }, trailingIcon = { Icon(Icons.Rounded.Clear, null, Modifier.size(16.dp)) }, modifier = Modifier.padding(bottom = 8.dp))
                     }
                 }
             }

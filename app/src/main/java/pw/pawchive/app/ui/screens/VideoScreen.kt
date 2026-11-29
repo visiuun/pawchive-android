@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -124,8 +124,8 @@ fun VideoScreen(nav: NavHostController, url: String, title: String) {
         }
         TopAppBar(
             title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
-            actions = { IconButton(onClick = { openUrl(context, url) }) { Icon(Icons.Default.OpenInNew, "Open externally") } },
+            navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+            actions = { IconButton(onClick = { openUrl(context, url) }) { Icon(Icons.Rounded.OpenInNew, "Open externally") } },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent, titleContentColor = Color.White,
                 navigationIconContentColor = Color.White, actionIconContentColor = Color.White,

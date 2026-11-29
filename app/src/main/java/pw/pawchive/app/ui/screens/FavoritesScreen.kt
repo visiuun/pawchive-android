@@ -12,10 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Login
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Login
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,6 +43,7 @@ import androidx.navigation.NavHostController
 import pw.pawchive.app.Graph
 import pw.pawchive.app.data.AppSettings
 import pw.pawchive.app.ui.Routes
+import pw.pawchive.app.ui.components.tabBottomPadding
 import pw.pawchive.app.ui.components.CreatorRow
 import pw.pawchive.app.ui.components.EmptyView
 import pw.pawchive.app.ui.components.ErrorView
@@ -65,27 +65,26 @@ fun FavoritesScreen(nav: NavHostController, settings: AppSettings) {
             TopAppBar(
                 title = { Text("Favorites") },
                 actions = {
-                    if (user != null) IconButton(onClick = { vm.load() }) { Icon(Icons.Default.Refresh, "Refresh") }
-                    IconButton(onClick = { nav.navigate(Routes.SETTINGS) }) { Icon(Icons.Outlined.Settings, "Settings") }
+                    if (user != null) IconButton(onClick = { vm.load() }) { Icon(Icons.Rounded.Refresh, "Refresh") }
                 },
             )
         },
     ) { pad ->
         if (user == null) {
-            Column(Modifier.padding(pad).fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Icon(Icons.Default.Favorite, null, Modifier.height(56.dp), tint = MaterialTheme.colorScheme.primary)
+            Column(Modifier.padding(top = pad.calculateTopPadding(), bottom = tabBottomPadding()).fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Icon(Icons.Rounded.Favorite, null, Modifier.height(56.dp), tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(12.dp))
                 Text("Sign in to see your favorites", style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(4.dp))
                 Text("Favorited creators and posts sync with your Pawchive account.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Spacer(Modifier.height(20.dp))
                 Button(onClick = { nav.navigate(Routes.LOGIN) }, shapes = ButtonDefaults.shapes()) {
-                    Icon(Icons.Default.Login, null); Spacer(Modifier.height(0.dp)); Text("  Log in")
+                    Icon(Icons.Rounded.Login, null); Spacer(Modifier.height(0.dp)); Text("  Log in")
                 }
             }
             return@Scaffold
         }
-        Column(Modifier.padding(pad).fillMaxSize()) {
+        Column(Modifier.padding(top = pad.calculateTopPadding()).fillMaxSize()) {
             PrimaryTabRow(selectedTabIndex = tab) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Creators (${vm.creators.size})") })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Posts (${vm.posts.size})") })
@@ -95,10 +94,10 @@ fun FavoritesScreen(nav: NavHostController, settings: AppSettings) {
                     vm.loading && vm.posts.isEmpty() && vm.creators.isEmpty() -> LoadingView()
                     vm.error != null && vm.posts.isEmpty() && vm.creators.isEmpty() -> ErrorView(vm.error!!, onRetry = { vm.load() })
                     tab == 0 -> if (vm.creators.isEmpty()) EmptyView("No favorite creators yet") else
-                        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
+                        LazyColumn(contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + tabBottomPadding()), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
                             items(vm.creators, key = { it.service + it.id }) { c ->
                                 CreatorRow(c, onClick = { nav.navigate(Routes.creator(c.service, c.id)) }) {
-                                    IconButton(onClick = { vm.unfavoriteCreator(c) }) { Icon(Icons.Default.Favorite, "Unfavorite", tint = MaterialTheme.colorScheme.primary) }
+                                    IconButton(onClick = { vm.unfavoriteCreator(c) }) { Icon(Icons.Rounded.Favorite, "Unfavorite", tint = MaterialTheme.colorScheme.primary) }
                                 }
                             }
                         }
@@ -106,6 +105,7 @@ fun FavoritesScreen(nav: NavHostController, settings: AppSettings) {
                         PostGrid(
                             posts = vm.posts, settings = settings, isLoadingMore = false, endReached = true, onLoadMore = {},
                             creatorNames = names, onOpen = { nav.navigate(Routes.post(it.service, it.user, it.id)) },
+                            contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 12.dp + tabBottomPadding()),
                         )
                 }
             }

@@ -12,9 +12,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -73,7 +73,7 @@ fun SearchScreen(nav: NavHostController, settings: AppSettings, initialQuery: St
     Scaffold(
         topBar = {
             TopAppBar(
-                navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
                 title = {
                     OutlinedTextField(
                         value = vm.query, onValueChange = { vm.query = it },
@@ -83,19 +83,19 @@ fun SearchScreen(nav: NavHostController, settings: AppSettings, initialQuery: St
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { run() }),
                         trailingIcon = {
-                            if (vm.query.isNotEmpty()) IconButton(onClick = { vm.query = "" }) { Icon(Icons.Default.Clear, "Clear") }
+                            if (vm.query.isNotEmpty()) IconButton(onClick = { vm.query = "" }) { Icon(Icons.Rounded.Clear, "Clear") }
                         },
                         modifier = Modifier.fillMaxWidth().focusRequester(focus),
                     )
                 },
-                actions = { IconButton(onClick = { run() }) { Icon(Icons.Default.Search, "Search") } },
+                actions = { IconButton(onClick = { run() }) { Icon(Icons.Rounded.Search, "Search") } },
             )
         },
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             if (vm.tag.isNotBlank()) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    InputChip(selected = true, onClick = { vm.tag = ""; run() }, label = { Text("tag: ${vm.tag}") }, trailingIcon = { Icon(Icons.Default.Clear, null) })
+                    InputChip(selected = true, onClick = { vm.tag = ""; run() }, label = { Text("tag: ${vm.tag}") }, trailingIcon = { Icon(Icons.Rounded.Clear, null) })
                     Spacer(Modifier.width(8.dp))
                 }
             }
@@ -103,7 +103,7 @@ fun SearchScreen(nav: NavHostController, settings: AppSettings, initialQuery: St
                 vm.loading -> LoadingView(label = "Searching…")
                 vm.error != null && vm.posts.isEmpty() -> ErrorView(vm.error!!, onRetry = { run() })
                 vm.posts.isEmpty() && (vm.query.isNotBlank() || vm.tag.isNotBlank()) && !vm.loading && vm.endReached -> EmptyView("No posts found")
-                vm.posts.isEmpty() -> EmptyView("Search titles, content and file names across the archive", icon = Icons.Default.Search)
+                vm.posts.isEmpty() -> EmptyView("Search titles, content and file names across the archive", icon = Icons.Rounded.Search)
                 else -> PostGrid(
                     posts = vm.posts, settings = settings, isLoadingMore = vm.loadingMore, endReached = vm.endReached,
                     onLoadMore = { vm.loadMore() }, creatorNames = names,

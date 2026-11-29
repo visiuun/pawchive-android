@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -81,15 +81,15 @@ fun ImageViewerScreen(nav: NavHostController, service: String, user: String, id:
                             maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall,
                         )
                     },
-                    navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                    navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
                     actions = {
                         val img = images.getOrNull(pager.currentPage)
-                        IconButton(onClick = { img?.fullUrl?.let { shareText(context, it) } }) { Icon(Icons.Default.Share, "Share") }
+                        IconButton(onClick = { img?.fullUrl?.let { shareText(context, it) } }) { Icon(Icons.Rounded.Share, "Share") }
                         IconButton(onClick = {
                             val f = img ?: return@IconButton
                             val artist = vm.creator?.name?.ifBlank { null } ?: user
                             Downloader.download(context, f, artist, Graph.cookieHeader())
-                        }) { Icon(Icons.Default.Download, "Download") }
+                        }) { Icon(Icons.Rounded.Download, "Download") }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Black.copy(alpha = 0.55f),
