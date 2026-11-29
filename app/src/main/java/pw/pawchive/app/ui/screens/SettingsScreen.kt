@@ -34,6 +34,8 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.Sell
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
@@ -62,6 +64,8 @@ import pw.pawchive.app.data.BASE_URL
 import pw.pawchive.app.data.LayoutMode
 import pw.pawchive.app.data.NewPostsWorker
 import pw.pawchive.app.data.ThemeMode
+import pw.pawchive.app.data.UpdateManager
+import pw.pawchive.app.data.Updater
 import pw.pawchive.app.ui.Routes
 import pw.pawchive.app.ui.components.ConnectedChoice
 import pw.pawchive.app.ui.components.SettingsAction
@@ -71,21 +75,18 @@ import pw.pawchive.app.ui.components.SettingsSwitch
 import pw.pawchive.app.ui.components.SubScreen
 import pw.pawchive.app.ui.openUrl
 
-const val REPO_URL = "https://github.com/visiuun/pawchive-android"
-
 @Composable
 fun SettingsScreen(nav: NavHostController, s: AppSettings) {
     val scope = rememberCoroutineScope()
     val repo = Graph.settings
     val user by Graph.session.username.collectAsState()
+    val updates by UpdateManager.state.collectAsState()
     val context = LocalContext.current
     var hide by remember(s.hideTags) { mutableStateOf(s.hideTags) }
     var only by remember(s.onlyTags) { mutableStateOf(s.onlyTags) }
     LaunchedEffect(hide) { delay(500); if (hide != s.hideTags) repo.setHideTags(hide) }
     LaunchedEffect(only) { delay(500); if (only != s.onlyTags) repo.setOnlyTags(only) }
-    val version = remember {
-        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
-    }
+    val version = Updater.currentVersion
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) { scope.launch { repo.setNotify(true) }; NewPostsWorker.schedule(context, s.notifyIntervalMinutes) }
@@ -188,13 +189,33 @@ fun SettingsScreen(nav: NavHostController, s: AppSettings) {
                 )
             }
         }
+        if (UpdateManager.supported) item {
+            SettingsGroup("Updates", m) {
+                SettingsSwitch(
+                    "Check for updates automatically", "Looks for new releases on GitHub when the app starts",
+                    Icons.Rounded.Update, MaterialShapes.Cookie9Sided, 0, 2, s.autoUpdate,
+                ) { scope.launch { repo.setAutoUpdate(it) } }
+                val r = updates.release
+                val progress = updates.progress
+                val status = when {
+                    progress != null -> "Downloading ${(progress * 100).toInt()}%"
+                    updates.checking -> "Checking…"
+                    updates.message != null -> updates.message
+                    else -> "Installed version ${Updater.currentVersion}"
+                }
+                SettingsAction(
+                    if (r != null) "Install version ${r.version}" else "Check for updates", status,
+                    Icons.Rounded.SystemUpdate, MaterialShapes.Flower, 1, 2,
+                ) { if (r != null) UpdateManager.install(context) else UpdateManager.check(context) }
+            }
+        }
         item {
             SettingsGroup("About", m) {
                 SettingsAction("Pawchive for Android $version", "Unofficial client · Material 3 Expressive", Icons.Rounded.Info, MaterialShapes.Circle, 0, 5, onClick = null)
                 SettingsAction("Website", BASE_URL.removePrefix("https://"), Icons.Rounded.Language, MaterialShapes.Flower, 1, 5) { openUrl(context, BASE_URL) }
                 SettingsAction("API documentation", null, Icons.Rounded.Attachment, MaterialShapes.Cookie6Sided, 2, 5) { openUrl(context, "$BASE_URL/api/schema") }
                 SettingsAction("Telegram community", null, Icons.Rounded.Send, MaterialShapes.Sunny, 3, 5) { openUrl(context, "https://t.me/pawchivest") }
-                SettingsAction("Source code", REPO_URL.removePrefix("https://"), Icons.Rounded.Code, MaterialShapes.Gem, 4, 5) { openUrl(context, REPO_URL) }
+                SettingsAction("Source code", Updater.REPO_URL.removePrefix("https://"), Icons.Rounded.Code, MaterialShapes.Gem, 4, 5) { openUrl(context, Updater.REPO_URL) }
             }
         }
         item {

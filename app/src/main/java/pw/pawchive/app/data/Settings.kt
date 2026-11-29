@@ -28,6 +28,7 @@ data class AppSettings(
     val onlyTags: String = "",
     val notifyNewPosts: Boolean = false,
     val notifyIntervalMinutes: Int = 60,
+    val autoUpdate: Boolean = true,
 )
 
 class SettingsRepo(private val context: Context) {
@@ -43,6 +44,7 @@ class SettingsRepo(private val context: Context) {
         val onlyTags = stringPreferencesKey("only_tags")
         val notify = booleanPreferencesKey("notify_new_posts")
         val notifyInterval = intPreferencesKey("notify_interval")
+        val autoUpdate = booleanPreferencesKey("auto_update")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
@@ -58,6 +60,7 @@ class SettingsRepo(private val context: Context) {
             onlyTags = p[K.onlyTags] ?: "",
             notifyNewPosts = p[K.notify] ?: false,
             notifyIntervalMinutes = p[K.notifyInterval] ?: 60,
+            autoUpdate = p[K.autoUpdate] ?: true,
         )
     }
 
@@ -72,4 +75,5 @@ class SettingsRepo(private val context: Context) {
     suspend fun setOnlyTags(v: String) = context.dataStore.edit { it[K.onlyTags] = v }
     suspend fun setNotify(v: Boolean) = context.dataStore.edit { it[K.notify] = v }
     suspend fun setNotifyInterval(v: Int) = context.dataStore.edit { it[K.notifyInterval] = v }
+    suspend fun setAutoUpdate(v: Boolean) = context.dataStore.edit { it[K.autoUpdate] = v }
 }
